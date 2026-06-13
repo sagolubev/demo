@@ -8,6 +8,19 @@
     />
     <meta name="theme-color" content="#f8f6ee" />
     <title>n1o.ru</title>
+    <meta
+      name="description"
+      content="n1o.ru -- a rotating ASCII globe tracing the countries and cities I have lived in and travelled through."
+    />
+    <link rel="canonical" href="https://n1o.ru/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://n1o.ru/" />
+    <meta property="og:title" content="n1o.ru" />
+    <meta
+      property="og:description"
+      content="A rotating ASCII globe tracing the countries and cities I have lived in and travelled through."
+    />
+    <meta name="twitter:card" content="summary" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="stylesheet" href="css/style.css" />
   </head>
@@ -28,8 +41,8 @@
         aria-label="Countries connected on the globe"
       >
         <div class="country-panel__title">COUNTRIES</div>
-        <ol class="country-list" id="country-list"></ol>
-        <div class="country-panel__city" id="city-list"></div>
+        <ol class="country-list" id="country-list"><!--COUNTRY_LIST--></ol>
+        <div class="country-panel__city" id="city-list"><!--CITY_LIST--></div>
       </aside>
     </main>
     <script src="js/countries.generated.js"></script>

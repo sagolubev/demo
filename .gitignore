@@ -1,5 +1,6 @@
 .pi/
 .pi-lens/
+.playwright-mcp/
 dist/
 js/countries.generated.js
 node_modules/

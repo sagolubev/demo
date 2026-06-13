@@ -126,7 +126,7 @@ H........H..................g@@@ggg@@@@@@@@@@@@gH...............................
 			/\r?\n/,
 		);
 
-	let texture = [];
+	let texture = WORLD_TEXTURE;
 	let frame = 0;
 	let globeLastRender = 0;
 
@@ -149,10 +149,6 @@ H........H..................g@@@ggg@@@@@@@@@@@@gH...............................
 	function hash(x, y) {
 		const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
 		return n - Math.floor(n);
-	}
-
-	function buildTexture() {
-		texture = WORLD_TEXTURE;
 	}
 
 	function camera(alpha, beta) {
@@ -386,6 +382,7 @@ H........H..................g@@@ggg@@@@@@@@@@@@gH...............................
 			}
 		}
 
+		let resumeField = () => {};
 		function start() {
 			rebuild();
 			const frameMs = prefersReducedMotion ? 120 : FIELD_FRAME_MS;
@@ -402,10 +399,26 @@ H........H..................g@@@ggg@@@@@@@@@@@@gH...............................
 				}
 				fieldFrame = window.requestAnimationFrame(loop);
 			};
+			resumeField = () => {
+				if (fieldFrame) return;
+				fieldLastDrawAt = 0;
+				fieldFrame = window.requestAnimationFrame(loop);
+			};
 			fieldFrame = window.requestAnimationFrame(loop);
 		}
 		if (document.fonts?.ready) document.fonts.ready.then(start);
 		else start();
+
+		document.addEventListener("visibilitychange", () => {
+			if (document.hidden) {
+				if (fieldFrame) {
+					window.cancelAnimationFrame(fieldFrame);
+					fieldFrame = 0;
+				}
+			} else {
+				resumeField();
+			}
+		});
 
 		window.addEventListener("resize", rebuild, { passive: true });
 		window.addEventListener("mousemove", trackMouse, { passive: true });
@@ -636,6 +649,5 @@ H........H..................g@@@ggg@@@@@@@@@@@@gH...............................
 
 	renderCountryPanel();
 	initAsciiField();
-	buildTexture();
 	render(performance.now());
 })();
