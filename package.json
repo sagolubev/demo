@@ -7,6 +7,7 @@
     "build:data": "node scripts/build-country-data.mjs",
     "build:static": "node scripts/build-static.mjs",
     "build": "npm run build:data && npm run build:static",
-    "check": "npm run build && node --check js/countries.generated.js && node --check js/index.js && node --check scripts/build-country-data.mjs && node --check scripts/build-static.mjs"
+    "test": "node --test",
+    "check": "npm run build && npm test && node --check js/countries.generated.js && node --check js/index.js && node --check scripts/build-country-data.mjs && node --check scripts/build-static.mjs"
 }
 }
