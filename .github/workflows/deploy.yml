@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   build-and-deploy:
-    runs-on: aks-self-hosted
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout master
         uses: actions/checkout@v4
