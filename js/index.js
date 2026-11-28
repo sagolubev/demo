@@ -3,10 +3,9 @@
 	const pre = document.getElementById("ascii-globe");
 	const svg = document.getElementById("route-layer");
 	const fieldCanvas = document.getElementById("ascii-field");
+	const animationToggle = document.getElementById("animation-toggle");
 
-	const prefersReducedMotion = window.matchMedia(
-		"(prefers-reduced-motion: reduce)",
-	).matches;
+	let paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 	const TAU = Math.PI * 2;
 	const COLS = 100;
 	const ROWS = 60;
@@ -129,6 +128,8 @@ H........H..................g@@@ggg@@@@@@@@@@@@gH...............................
 	let texture = WORLD_TEXTURE;
 	let frame = 0;
 	let globeLastRender = 0;
+	let resumeField = () => {};
+	let pauseField = () => {};
 
 	const state = {
 		startedAt: performance.now(),
@@ -185,7 +186,7 @@ H........H..................g@@@ggg@@@@@@@@@@@@gH...............................
 	}
 
 	function currentAngle(now) {
-		if (prefersReducedMotion) return state.angleOffset;
+		if (paused) return state.angleOffset;
 		if (state.dragging) {
 			return (
 				(((state.grab.timeAtGrab - state.startedAt) % ROTATION_MS) /
@@ -382,16 +383,14 @@ H........H..................g@@@ggg@@@@@@@@@@@@gH...............................
 			}
 		}
 
-		let resumeField = () => {};
 		function start() {
 			rebuild();
-			const frameMs = prefersReducedMotion ? 120 : FIELD_FRAME_MS;
 			const loop = (now) => {
-				if (!fieldLastDrawAt || now - fieldLastDrawAt >= frameMs) {
+				if (!fieldLastDrawAt || now - fieldLastDrawAt >= FIELD_FRAME_MS) {
 					const step = fieldLastDrawAt
 						? Math.max(
 								1,
-								Math.min(3, Math.round((now - fieldLastDrawAt) / frameMs)),
+								Math.min(3, Math.round((now - fieldLastDrawAt) / FIELD_FRAME_MS)),
 							)
 						: 1;
 					draw(step);
@@ -400,11 +399,17 @@ H........H..................g@@@ggg@@@@@@@@@@@@gH...............................
 				fieldFrame = window.requestAnimationFrame(loop);
 			};
 			resumeField = () => {
-				if (fieldFrame) return;
+				if (fieldFrame || paused || document.hidden) return;
 				fieldLastDrawAt = 0;
 				fieldFrame = window.requestAnimationFrame(loop);
 			};
-			fieldFrame = window.requestAnimationFrame(loop);
+			pauseField = () => {
+				window.cancelAnimationFrame(fieldFrame);
+				fieldFrame = 0;
+			};
+			if (!paused && !document.hidden) {
+				fieldFrame = window.requestAnimationFrame(loop);
+			}
 		}
 		if (document.fonts?.ready) document.fonts.ready.then(start);
 		else start();
@@ -576,7 +581,7 @@ H........H..................g@@@ggg@@@@@@@@@@@@gH...............................
 
 	function render(now) {
 		const shouldRender =
-			prefersReducedMotion ||
+			paused ||
 			!globeLastRender ||
 			state.dragging ||
 			now - globeLastRender >= GLOBE_FRAME_MS;
@@ -591,7 +596,30 @@ H........H..................g@@@ggg@@@@@@@@@@@@gH...............................
 			renderRoutes(angle, state.beta, now);
 			globeLastRender = now;
 		}
-		if (!prefersReducedMotion) frame = requestAnimationFrame(render);
+		if (!paused) frame = requestAnimationFrame(render);
+	}
+
+	function updateAnimationToggle() {
+		animationToggle.textContent = paused ? "Resume animation" : "Pause animation";
+	}
+
+	function toggleAnimation() {
+		const now = performance.now();
+		if (paused) {
+			paused = false;
+			state.startedAt = now;
+			globeLastRender = 0;
+			if (!document.hidden && !frame) frame = requestAnimationFrame(render);
+			resumeField();
+		} else {
+			state.angleOffset = currentAngle(now);
+			state.startedAt = now;
+			paused = true;
+			cancelAnimationFrame(frame);
+			frame = 0;
+			pauseField();
+		}
+		updateAnimationToggle();
 	}
 
 	function endDrag(event) {
@@ -602,7 +630,7 @@ H........H..................g@@@ggg@@@@@@@@@@@@gH...............................
 		try {
 			event.currentTarget.releasePointerCapture(event.pointerId);
 		} catch {}
-		if (prefersReducedMotion) render(performance.now());
+		if (paused) render(performance.now());
 	}
 
 	root.addEventListener("pointerdown", (event) => {
@@ -629,24 +657,49 @@ H........H..................g@@@ggg@@@@@@@@@@@@gH...............................
 				state.grab.beta - (event.clientY - state.grab.y) * 0.008,
 			),
 		);
-		if (prefersReducedMotion) render(performance.now());
+		if (paused) render(performance.now());
+	});
+
+	root.addEventListener("keydown", (event) => {
+		const angleStep = Math.PI / 18;
+		const betaStep = Math.PI / 36;
+		switch (event.key) {
+			case "ArrowLeft":
+				state.angleOffset -= angleStep;
+				break;
+			case "ArrowRight":
+				state.angleOffset += angleStep;
+				break;
+			case "ArrowUp":
+				state.beta = Math.min(MAX_BETA, state.beta + betaStep);
+				break;
+			case "ArrowDown":
+				state.beta = Math.max(-MAX_BETA, state.beta - betaStep);
+				break;
+			default:
+				return;
+		}
+		event.preventDefault();
+		if (paused) render(performance.now());
 	});
 
 	root.addEventListener("pointerup", endDrag);
 	root.addEventListener("pointercancel", endDrag);
 	root.addEventListener("pointerleave", endDrag);
+	animationToggle.addEventListener("click", toggleAnimation);
 
 	document.addEventListener("visibilitychange", () => {
 		if (document.hidden) {
 			cancelAnimationFrame(frame);
 			frame = 0;
-		} else if (!prefersReducedMotion && !frame) {
+		} else if (!paused && !frame) {
 			state.startedAt = performance.now();
 			globeLastRender = 0;
 			frame = requestAnimationFrame(render);
 		}
 	});
 
+	updateAnimationToggle();
 	renderCountryPanel();
 	initAsciiField();
 	render(performance.now());

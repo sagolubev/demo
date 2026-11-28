@@ -1,7 +1,9 @@
-function parseNumber(value, label, lineNumber) {
+function parseNumber(value, label, lineNumber, min, max) {
 	const parsed = Number(value);
-	if (!Number.isFinite(parsed)) {
-		throw new Error(`Invalid ${label} on line ${lineNumber}: ${value}`);
+	if (!value || !Number.isFinite(parsed) || parsed < min || parsed > max) {
+		throw new Error(
+			`Invalid ${label} on line ${lineNumber}: ${value}. Expected a number from ${min} to ${max}.`,
+		);
 	}
 	return parsed;
 }
@@ -28,19 +30,24 @@ export function parseCountries(source) {
 		}
 
 		const [type, first, second, latRaw, lngRaw] = parts;
-		const lat = parseNumber(latRaw, "latitude", lineNumber);
-		const lng = parseNumber(lngRaw, "longitude", lineNumber);
+		if (type !== "country" && type !== "city") {
+			throw new Error(
+				`Invalid type on line ${lineNumber}: ${type}. Use "country" or "city".`,
+			);
+		}
+		if (!first || !second) {
+			throw new Error(`Invalid empty label on line ${lineNumber}`);
+		}
+
+		const lat = parseNumber(latRaw, "latitude", lineNumber, -90, 90);
+		const lng = parseNumber(lngRaw, "longitude", lineNumber, -180, 180);
 
 		if (type === "country") {
 			countries.push(first);
 			nodes.push({ country: first, name: second, lat, lng });
-		} else if (type === "city") {
+		} else {
 			cities.push(first);
 			nodes.push({ name: first, country: second, lat, lng });
-		} else {
-			throw new Error(
-				`Invalid type on line ${lineNumber}: ${type}. Use "country" or "city".`,
-			);
 		}
 	}
 

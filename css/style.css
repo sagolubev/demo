@@ -26,6 +26,7 @@
   --carbon: #151712;
   --muted: rgba(21, 23, 18, 0.22);
   --accent: #ea6a1f;
+  --accent-text: #a54812;
 }
 
 * {
@@ -110,6 +111,11 @@ body {
   cursor: grabbing;
 }
 
+.globe:focus-visible {
+  outline: 2px solid var(--carbon);
+  outline-offset: 8px;
+}
+
 #ascii-globe {
   margin: 0;
   color: var(--carbon);
@@ -167,6 +173,32 @@ body {
   fill: var(--accent);
 }
 
+.animation-toggle {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  left: max(16px, env(safe-area-inset-left));
+  z-index: 6;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid rgba(21, 23, 18, 0.3);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--carbon);
+  font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.animation-toggle:focus-visible {
+  outline: 2px solid var(--carbon);
+  outline-offset: 3px;
+}
+
 .country-panel {
   position: absolute;
   top: 50%;
@@ -184,7 +216,7 @@ body {
 
 .country-panel__title {
   margin-bottom: 16px;
-  color: rgba(21, 23, 18, 0.56);
+  color: rgba(21, 23, 18, 0.65);
   font-size: clamp(13px, 1.1vw, 17px);
   font-weight: 700;
   letter-spacing: 0.28em;
@@ -214,7 +246,7 @@ body {
 
 .country-list li span {
   min-width: 2.4ch;
-  color: rgba(21, 23, 18, 0.32);
+  color: rgba(21, 23, 18, 0.65);
   font-size: 0.72em;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -222,7 +254,7 @@ body {
 
 .country-panel__city {
   margin-top: 12px;
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: clamp(12.5px, 1vw, 16px);
   font-weight: 750;
   letter-spacing: 0.13em;
