@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#f8f6ee" />
+    <title>n1o.ru</title>
+    <meta
+      name="description"
+      content="n1o.ru -- a rotating ASCII globe tracing the countries and cities I have lived in and travelled through."
+    />
+    <link rel="canonical" href="https://n1o.ru/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://n1o.ru/" />
+    <meta property="og:title" content="n1o.ru" />
+    <meta
+      property="og:description"
+      content="A rotating ASCII globe tracing the countries and cities I have lived in and travelled through."
+    />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <main class="stage" aria-label="Rotating ASCII globe">
+      <canvas id="ascii-field" class="ascii-field" aria-hidden="true"></canvas>
+      <div
+        id="globe"
+        class="globe"
+        role="application"
+        aria-label="Interactive ASCII globe. Use arrow keys to rotate."
+        tabindex="0"
+      >
+        <pre id="ascii-globe" aria-hidden="true"></pre>
+        <svg
+          id="route-layer"
+          viewBox="0 0 100 60"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        ></svg>
+      </div>
+      <button type="button" id="animation-toggle" class="animation-toggle">
+        Pause animation
+      </button>
+      <aside
+        class="country-panel"
+        aria-label="Countries connected on the globe"
+      >
+        <div class="country-panel__title">COUNTRIES</div>
+        <ol class="country-list" id="country-list"><li><span>01</span>Russia</li><li><span>02</span>Egypt</li><li><span>03</span>China</li><li><span>04</span>Cyprus</li><li><span>05</span>North Cyprus</li><li><span>06</span>Thailand</li><li><span>07</span>Ukraine</li><li><span>08</span>Germany</li><li><span>09</span>Austria</li><li><span>10</span>India</li><li><span>11</span>Serbia</li><li><span>12</span>Montenegro</li><li><span>13</span>Belarus</li><li><span>14</span>Georgia</li><li><span>15</span>United Arab Emirates</li><li><span>16</span>Qatar</li><li><span>17</span>Bahrain</li><li><span>18</span>Turkey</li><li><span>19</span>Moldova</li><li><span>20</span>Armenia</li><li><span>21</span>Azerbaijan</li><li><span>22</span>Oman</li><li><span>23</span>Uzbekistan</li><li><span>24</span>Kazakhstan</li><li><span>25</span>Maldives</li><li><span>26</span>Bosnia and Herz.</li><li><span>27</span>Sri Lanka</li><li><span>28</span>Jordan</li></ol>
+        <div class="country-panel__city" id="city-list"><span>+ <a href="https://city.n1o.ru/">Yuzhno-Sakhalinsk</a></span></div>
+      </aside>
+    </main>
+    <script src="js/countries.generated.js"></script>
+    <script src="js/index.js"></script>
+  </body>
+</html>
