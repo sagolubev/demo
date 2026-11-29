@@ -27,7 +27,13 @@ function renderCountryList(countries) {
 
 function renderCityLine(cities) {
 	if (cities.length === 0) return "";
-	return `+ ${cities.map(escapeHtml).join(" + ")}`;
+	const labels = cities.map((city) => {
+		const label = escapeHtml(city);
+		return city === "Yuzhno-Sakhalinsk"
+			? `<a href="https://city.n1o.ru/">${label}</a>`
+			: label;
+	});
+	return `<span>+ ${labels.join(" + ")}</span>`;
 }
 
 await rm(dist, { recursive: true, force: true });

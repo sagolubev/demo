@@ -39,7 +39,7 @@
 				}),
 			);
 		}
-		if (cityList) {
+		if (cityList && !cityList.textContent.trim()) {
 			const cities = countryData.cities || [];
 			cityList.textContent = cities.length ? `+ ${cities.join(" + ")}` : "";
 		}

@@ -260,6 +260,29 @@ body {
   letter-spacing: 0.13em;
 }
 
+.country-panel__city a {
+  color: inherit;
+  pointer-events: auto;
+  text-underline-offset: 0.2em;
+}
+
+@media (min-width: 761px) {
+  .country-panel {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .country-list {
+    min-height: 0;
+    overflow: auto;
+    pointer-events: auto;
+  }
+
+  .country-panel__city {
+    flex-shrink: 0;
+  }
+}
+
 @media (max-width: 1100px) {
   .country-panel {
     right: 18px;
